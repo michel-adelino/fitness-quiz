@@ -14,7 +14,14 @@ interface QuizInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "on
 export function QuizInput({ question, onChange, ...props }: QuizInputProps) {
   const { state, updateAnswer } = useQuiz();
   const validation = useQuizValidation(question);
-  const value = state.answers[question.id] ?? "";
+  const rawValue = state.answers[question.id];
+  
+  // Convert value to string/number for input element
+  const value = rawValue === undefined || rawValue === null 
+    ? "" 
+    : typeof rawValue === "boolean" 
+    ? String(rawValue) 
+    : rawValue;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (question.type === "number") {

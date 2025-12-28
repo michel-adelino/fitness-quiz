@@ -6,7 +6,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-12-18.acacia",
+  apiVersion: "2025-12-15.clover",
   typescript: true,
 });
 
@@ -25,6 +25,16 @@ export async function createCheckoutSession({
   successUrl,
   cancelUrl,
 }: CreateCheckoutSessionParams): Promise<Stripe.Checkout.Session> {
+  // Filter out undefined values from metadata to match Stripe's type requirements
+  const filteredMetadata: Record<string, string> = {};
+  if (metadata) {
+    Object.entries(metadata).forEach(([key, value]) => {
+      if (value !== undefined) {
+        filteredMetadata[key] = value;
+      }
+    });
+  }
+
   const session = await stripe.checkout.sessions.create({
     mode,
     line_items: [
@@ -33,7 +43,7 @@ export async function createCheckoutSession({
         quantity: 1,
       },
     ],
-    metadata: metadata || {},
+    metadata: filteredMetadata,
     success_url: successUrl,
     cancel_url: cancelUrl,
     payment_method_types: ["card"],

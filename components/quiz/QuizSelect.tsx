@@ -10,7 +10,14 @@ interface QuizSelectProps {
 
 export function QuizSelect({ question }: QuizSelectProps) {
   const { state, updateAnswer } = useQuiz();
-  const value = state.answers[question.id] ?? "";
+  const rawValue = state.answers[question.id];
+  
+  // Convert value to string/number for CustomSelect (handle boolean case)
+  const value = rawValue === undefined || rawValue === null 
+    ? "" 
+    : typeof rawValue === "boolean" 
+    ? String(rawValue) 
+    : rawValue;
 
   if (!question.options) {
     return null;
@@ -23,7 +30,7 @@ export function QuizSelect({ question }: QuizSelectProps) {
         {question.validation?.required && <span className="text-orange-600 ml-1">*</span>}
       </label>
       <CustomSelect
-        value={value}
+        value={value as string | number}
         options={question.options}
         onChange={(newValue) => updateAnswer(question.id, newValue)}
         placeholder="Select an option"
